@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grand Mobile RP Admin Panel</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: #f4f4f4;
+    }
+    input, button {
+      padding: 10px;
+      margin: 6px 0;
+      font-size: 16px;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      width: 100%;
+    }
+    button:hover { background: #0056b3; }
+    #output {
+      background: #e9ecef;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 5px;
+      word-break: break-all;
+    }
+    #toast {
+      visibility: hidden;
+      min-width: 200px;
+      background: #333;
+      color: #fff;
+      text-align: center;
+      border-radius: 6px;
+      padding: 10px;
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 14px;
+      z-index: 9999;
+    }
+    #toast.show {
+      visibility: visible;
+      animation: fadein 0.5s, fadeout 0.5s 1.5s;
+    }
+    @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 30px; opacity: 1;} }
+    @keyframes fadeout { from {bottom: 30px; opacity: 1;} to {bottom: 0; opacity: 0;} }
+  </style>
+</head>
+<body>
+  <h2>Grand Mobile RP Admin Tool</h2>
+  <label for="citizenId">Enter Citizen ID:</label>
+  <input type="number" id="citizenId" placeholder="e.g., 221" required>
+
+  <h3>Actions:</h3>
+  <button onclick="generateCommand('ans', 'Hi, help is coming, please wait')">Send Message (/ans)</button>
+  <button onclick="generateCommand('sp')">Spectate (/sp)</button>
+  <button onclick="generateCommand('fixcar')">Repair Vehicle (/fixcar)</button>
+  <button onclick="generateCommand('flip')">Flip Vehicle (/flip)</button>
+
+  <div id="output"></div>
+
+  <div id="toast"></div>
+
+  <script>
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.className = "show";
+      setTimeout(() => toast.className = toast.className.replace("show", ""), 2000);
+    }
+
+    function generateCommand(command, message = '') {
+      const id = document.getElementById('citizenId').value;
+      if (!id) {
+        showToast("Please enter a Citizen ID first!");
+        return;
+      }
+      let fullCommand = `/${command} ${id}`;
+      if (message) fullCommand += ` ${message}`;
+      document.getElementById('output').innerHTML = `
+        <strong>Generated:</strong> ${fullCommand}<br>
+        <button onclick="copyToClipboard('${fullCommand}')">📋 Copy to Clipboard</button>
+      `;
+    }
+
+    function copyToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast("Copied! Paste into chat."))
+          .catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast("Copied! Paste into chat.");
+      } catch (err) {
+        showToast("Copy failed. Please long-press and copy manually.");
+      }
+      document.body.removeChild(textarea);
+    }
+  </script>
+</body>
+</html>
